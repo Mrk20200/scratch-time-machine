@@ -3,7 +3,7 @@ import time
 import re
 
 # Update before commiting changes
-script_version = "1.0.1"
+script_version = "1.0.2"
 
 # Initialize Request session with common headers
 requestSession = requests.Session()
@@ -39,7 +39,7 @@ def getLegacyArchives(URLentry:list):
     endYear = int(time.strftime('%Y',time.strptime(URLentry['endtimestamp'], '%Y%m%d%H%M%S')))
     for year in range(startYear, endYear+1):
         print(f'Getting metadata of archives from {year}...')
-        yearData = fetchArchiveData(f'http://web.archive.org/__wb/calendarcaptures/2?url={URLentry['original']}&date={year}')
+        yearData = fetchArchiveData(f'http://web.archive.org/__wb/calendarcaptures/2?url={URLentry["original"]}&date={year}')
         for archive in yearData['items']:
             if (archive[1] == '-') or (400 <= int(archive[1]) < 600):
                 # Ignore archives with a status code of 4** or 5** (failure), or unspecified ("-")
@@ -95,19 +95,19 @@ def mainLoop():
         print(f'{str(idx+1).zfill(padding)}', end=': ')
         print(time.strftime('%m/%d/%Y %I:%M %p', time.strptime(project['timestamp'], '%Y%m%d%H%M%S')), end='')
         if 'collections' in project:
-            print(f' (why: { ', '.join(project['collections'])})')
+            print(f' (why: {", ".join(project["collections"])})')
         else:
             print()
     print()
 
     chosenArchive = listing[int(input('Choose the version to download: '))-1]
-    autoFileName = f'{currentProject}_{chosenArchive['timestamp']}.sb3'
+    autoFileName = f'{currentProject}_{chosenArchive["timestamp"]}.sb3'
     fileName = input(f'Enter filename (default: {autoFileName}): ')
     if len(fileName) == 0:
         fileName = autoFileName
     print(f'Downloading project to {fileName}...')
     with open(fileName, 'w+b') as f:
-        r = requestSession.get(f'http://web.archive.org/web/{chosenArchive['timestamp']}if_/{chosenArchive['original']}')
+        r = requestSession.get(f'http://web.archive.org/web/{chosenArchive["timestamp"]}if_/{chosenArchive["original"]}')
         f.write(r.content)
     print("Done! This project doesn't have any assets inside, meaning it can only be viewed when you're online.")
     print('To make an offline version, open it in one of the below apps with an internet connection, then re-save the file:')
