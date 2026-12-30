@@ -3,11 +3,11 @@ import time
 import re
 
 # Update before commiting changes
-script_version = "1.0.2"
+script_version = "1.0.3"
 
 # Initialize Request session with common headers
 requestSession = requests.Session()
-requestSession.headers.update({'Origin': 'https://web.archive.org', 'Accept':'application/json', 'User-Agent': f'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 ScratchTimeMachine/{script_version}'})
+requestSession.headers.update({'Origin': 'https://web.archive.org', 'Accept':'application/json', 'User-Agent': f'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 ScratchTimeMachine/{script_version}'})
 
 def fetchArchiveData(url:str):
     """Simple wrapper for requests that need a dictionary object from the JSON-formatted result."""
@@ -39,7 +39,7 @@ def getLegacyArchives(URLentry:list):
     endYear = int(time.strftime('%Y',time.strptime(URLentry['endtimestamp'], '%Y%m%d%H%M%S')))
     for year in range(startYear, endYear+1):
         print(f'Getting metadata of archives from {year}...')
-        yearData = fetchArchiveData(f'http://web.archive.org/__wb/calendarcaptures/2?url={URLentry["original"]}&date={year}')
+        yearData = fetchArchiveData(f'https://web.archive.org/__wb/calendarcaptures/2?url={URLentry["original"]}&date={year}')
         for archive in yearData['items']:
             if (archive[1] == '-') or (400 <= int(archive[1]) < 600):
                 # Ignore archives with a status code of 4** or 5** (failure), or unspecified ("-")
@@ -56,12 +56,12 @@ def getLegacyArchives(URLentry:list):
 
 def getArchivesForProject(projectID:str):
     print('Checking if there were archives made before mid-2022...')
-    dataDirect = fetchArchiveData(f'http://web.archive.org/web/timemap/json?url=https://projects.scratch.mit.edu/{projectID}&collapse=urlkey&matchType=exact&output=json&fl=original,timestamp,endtimestamp&filter=!statuscode:[45]..&limit=1')
+    dataDirect = fetchArchiveData(f'https://web.archive.org/web/timemap/json?url=https://projects.scratch.mit.edu/{projectID}&collapse=urlkey&matchType=exact&output=json&fl=original,timestamp,endtimestamp&filter=!statuscode:[45]..&limit=1')
     directEntry = formatData(dataDirect)
     directListing = getLegacyArchives(directEntry)
 
     print('Getting metadata of archives made after mid-2022...')
-    dataTokens = fetchArchiveData(f'http://web.archive.org/web/timemap/json?url=https://projects.scratch.mit.edu/{projectID}?token&collapse=urlkey&matchType=prefix&output=json&fl=original,timestamp&filter=!statuscode:[45]..&limit=10000')
+    dataTokens = fetchArchiveData(f'https://web.archive.org/web/timemap/json?url=https://projects.scratch.mit.edu/{projectID}?token&collapse=urlkey&matchType=prefix&output=json&fl=original,timestamp&filter=!statuscode:[45]..&limit=10000')
     tokenListing = formatData(dataTokens)
 
     listing = directListing + tokenListing
@@ -107,7 +107,7 @@ def mainLoop():
         fileName = autoFileName
     print(f'Downloading project to {fileName}...')
     with open(fileName, 'w+b') as f:
-        r = requestSession.get(f'http://web.archive.org/web/{chosenArchive["timestamp"]}if_/{chosenArchive["original"]}')
+        r = requestSession.get(f'https://web.archive.org/web/{chosenArchive["timestamp"]}if_/{chosenArchive["original"]}')
         f.write(r.content)
     print("Done! This project doesn't have any assets inside, meaning it can only be viewed when you're online.")
     print('To make an offline version, open it in one of the below apps with an internet connection, then re-save the file:')
